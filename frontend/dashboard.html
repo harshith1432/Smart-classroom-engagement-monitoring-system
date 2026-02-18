@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Classroom Engagement Monitor - Teacher Dashboard</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="/static/css/camera_preview.css">
+    <script src="/static/js/chart.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🎓 Smart Classroom Engagement Monitor</h1>
+            <p class="subtitle">Real-time Student Attention & Engagement Tracking</p>
+        </header>
+
+        <!-- Student Management Section -->
+        <div class="student-management">
+            <h2>👨‍🎓 Student Management</h2>
+            <button id="addStudentBtn" class="btn btn-primary">➕ Add New Student</button>
+            <div id="studentsList" class="students-preview"></div>
+        </div>
+
+        <!-- Session Controls -->
+        <div class="session-controls">
+            <div class="session-form">
+                <input type="text" id="className" placeholder="Class Name (e.g., CS-A)" required>
+                <input type="text" id="subject" placeholder="Subject (e.g., Data Structures)" required>
+                <button id="startBtn" class="btn btn-success">▶️ Start Session</button>
+                <button id="endBtn" class="btn btn-danger" disabled>⏹️ End Session</button>
+                <button id="viewCameraBtn" class="btn btn-secondary" onclick="toggleCameraContainer()" disabled>📹 View
+                    Camera</button>
+            </div>
+            <div class="session-info">
+                <span id="sessionStatus" class="status-inactive">● No Active Session</span>
+                <span id="sessionDuration">Duration: 0:00:00</span>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-content">
+                    <div class="stat-label">Students Present</div>
+                    <div class="stat-value">
+                        <span id="presentCount">0</span> / <span id="totalCount">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-content">
+                    <div class="stat-label">Attentive Students</div>
+                    <div class="stat-value" id="attentiveCount">0</div>
+                </div>
+            </div>
+
+            <div class="stat-card warning">
+                <div class="stat-icon">👀</div>
+                <div class="stat-content">
+                    <div class="stat-label">Distracted Students</div>
+                    <div class="stat-value" id="distractedCount">0</div>
+                </div>
+            </div>
+
+            <div class="stat-card danger">
+                <div class="stat-icon">😴</div>
+                <div class="stat-content">
+                    <div class="stat-label">Sleepy Students</div>
+                    <div class="stat-value" id="sleepyCount">0</div>
+                </div>
+            </div>
+
+            <div class="stat-card primary">
+                <div class="stat-icon">📊</div>
+                <div class="stat-content">
+                    <div class="stat-label">Average Engagement</div>
+                    <div class="stat-value"><span id="avgEngagement">0</span>%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alert Box -->
+        <div id="alertBox" class="alert-box" style="display: none;"></div>
+
+        <!-- Live Camera Preview -->
+        <div class="camera-preview-container" id="cameraPreviewContainer" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 style="margin: 0;">📹 Live Camera View</h2>
+                <button id="toggleCameraBtn" class="btn btn-secondary" onclick="toggleCameraView()">
+                    <span id="cameraToggleText">Hide Camera</span>
+                </button>
+            </div>
+            <div class="camera-preview">
+                <!-- Optimized MJPEG streaming -->
+                <img id="cameraFeed" alt="Live Camera Feed"
+                    style="width: 100%; height: auto; border-radius: 8px; background: #1a1a2e; min-height: 400px;">
+            </div>
+            <div class="camera-stats">
+                <p><strong>Detected Faces:</strong> <span id="detectedFaces">0</span></p>
+                <p><strong>Recognized Students:</strong> <span id="recognizedStudents">0</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Engagement Chart -->
+        <div class="chart-container">
+            <h2>📈 Class Engagement Over Time</h2>
+            <canvas id="engagementChart"></canvas>
+        </div>
+
+        <!-- Student Table -->
+        <div class="table-container">
+            <h2>👨‍🎓 Student Status</h2>
+            <div class="table-controls">
+                <input type="text" id="searchInput" placeholder="🔍 Search students..." class="search-input">
+                <select id="statusFilter" class="filter-select">
+                    <option value="all">All Students</option>
+                    <option value="present">Present Only</option>
+                    <option value="attentive">Attentive</option>
+                    <option value="distracted">Distracted</option>
+                    <option value="sleepy">Sleepy</option>
+                </select>
+            </div>
+            <div class="table-scroll">
+                <table id="studentTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Status</th>
+                            <th>Attention</th>
+                            <th>Active Time</th>
+                            <th>Engagement</th>
+                            <th>Sleep Events</th>
+                            <th>Distractions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody">
+                        <tr>
+                            <td colspan="7" class="no-data">No active session</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>🔒 All data is stored locally and securely. Privacy Protected.</p>
+        <p>Last Updated: <span id="lastUpdate">Never</span></p>
+    </footer>
+    </div>
+
+    <!-- Student Registration Modal -->
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>➕ Register New Student</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="studentForm">
+                    <div class="form-group">
+                        <label for="studentName">Full Name *</label>
+                        <input type="text" id="studentName" required placeholder="John Doe">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rollNumber">Roll Number *</label>
+                        <input type="text" id="rollNumber" required placeholder="CS101">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentClass">Class/Section *</label>
+                        <input type="text" id="studentClass" required placeholder="Computer Science - A">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Student Photo *</label>
+                        <div class="photo-capture">
+                            <div class="photo-options">
+                                <button type="button" id="captureBtn" class="btn btn-secondary">📷 Capture from
+                                    Webcam</button>
+                                <button type="button" id="uploadBtn" class="btn btn-secondary">📁 Upload Photo</button>
+                                <input type="file" id="photoUpload" accept="image/*" style="display: none;">
+                            </div>
+
+                            <div id="videoContainer" style="display: none;">
+                                <video id="webcam" autoplay></video>
+                                <button type="button" id="snapBtn" class="btn btn-success">📸 Take Photo</button>
+                                <button type="button" id="cancelCameraBtn" class="btn btn-danger">✖ Cancel</button>
+                            </div>
+
+                            <div id="previewContainer" style="display: none;">
+                                <canvas id="photoCanvas"></canvas>
+                                <img id="photoPreview" alt="Student Photo">
+                                <button type="button" id="retakeBtn" class="btn btn-warning">🔄 Retake</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="formMessage" class="form-message"></div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-success" id="submitBtn">✓ Register Student</button>
+                        <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/script.js"></script>
+</body>
+
+</html>

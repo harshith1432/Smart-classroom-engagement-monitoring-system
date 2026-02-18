@@ -1,0 +1,54 @@
+/* Camera Preview */
+.camera-preview-container {
+    background: var(--white);
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px var(--shadow-lg);
+    margin-bottom: 30px;
+}
+
+.camera-preview-container h2 {
+    color: var(--dark);
+    margin-bottom: 20px;
+}
+
+.camera-preview {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+#cameraCanvas {
+    width: 640px;
+    height: 480px;
+    border-radius: 12px;
+    background: #000;
+    box-shadow: 0 4px 12px var(--shadow);
+}
+
+.camera-stats {
+    flex: 1;
+    background: var(--gray-light);
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.camera-stats p {
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.camera-stats strong {
+    color: var(--dark);
+}
+
+@media (max-width: 768px) {
+    .camera-preview {
+        flex-direction: column;
+    }
+
+    #cameraCanvas {
+        width: 100%;
+        height: auto;
+    }
+}
