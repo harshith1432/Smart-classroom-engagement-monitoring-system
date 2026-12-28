@@ -1,5 +1,7 @@
 # 🎓 Smart Classroom Engagement Monitoring System
 
+[![CI](https://github.com/harshith1432/Smart-classroom-engagement-monitoring-system/actions/workflows/ci.yml/badge.svg)](https://github.com/harshith1432/Smart-classroom-engagement-monitoring-system/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) ![Python](https://img.shields.io/badge/python-3.12-blue.svg)
+
 An AI-powered system that uses computer vision to monitor student attention, detect drowsiness, track engagement, and provide real-time analytics to teachers.
 
 ![Python](https://img.shields.io/badge/python-3.8+-blue.svg)
